@@ -2,6 +2,14 @@
 [[revision_history]]
 Revision History
 ----------------
+3.1
+[[version_three_one]]
+~~~
+
+Added `Viewable` to the API, so that exception mappers can render views (see <<exception_mappers>>).
+
+Clarified that `@MvcBinding` applies to fields and properties declared in superclasses (see <<mvc_binding_annotation>>).
+
 3.0
 [[version_three_zero]]
 ~~~
