@@ -10,6 +10,8 @@ Added `Viewable` to the API, so that exception mappers can render views (see <<e
 
 Clarified that `@MvcBinding` applies to fields and properties declared in superclasses (see <<mvc_binding_annotation>>).
 
+Added `MvcContext.asset(String)` and the asset folder, so that implementations serve static assets (see <<static_assets>>).
+
 3.0
 [[version_three_zero]]
 ~~~
