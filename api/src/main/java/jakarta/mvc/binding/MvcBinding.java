@@ -25,7 +25,9 @@ import java.lang.annotation.Target;
 /**
  * This annotation is used to enable Jakarta MVC-specific binding rules for a Jakarta RESTful Web Services parameter binding. It can
  * be placed on fields and method parameters together with Jakarta RESTful Web Services binding annotations such as
- * {@link jakarta.ws.rs.FormParam}, {@link jakarta.ws.rs.QueryParam}, etc.
+ * {@link jakarta.ws.rs.FormParam}, {@link jakarta.ws.rs.QueryParam}, etc. This includes fields and properties
+ * of classes injected using {@link jakarta.ws.rs.BeanParam}, and fields and properties declared in a superclass
+ * of a controller or of such a class.
  * <p>
  * MVC parameter binding differs from traditional Jakarta RESTful Web Services parameter binding in the following aspects:
  * <ul>

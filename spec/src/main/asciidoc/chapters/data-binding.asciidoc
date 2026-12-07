@@ -83,6 +83,49 @@ Please note that usually `@MvcBinding` will be used with `@FormParam` and `@Quer
 However, depending on the specific use case, it may also be useful to use it with other parameter binding types.
 [tck-testable tck-id-all-binding-annotations]#Therefore, Jakarta MVC implementations MUST support `@MvcBinding` with all Jakarta RESTful Web Services binding annotations#.
 
+`@MvcBinding` can also be used on the fields and properties of a class that is injected using `@BeanParam`, which is a convenient way to bind all the parameters of a form to a single object.
+Such classes, as well as controller classes, often inherit fields and properties from a superclass.
+[tck-testable tck-id-mvc-binding-inherited]#Jakarta MVC implementations MUST apply the Jakarta MVC binding rules to fields and properties annotated with `@MvcBinding` that are declared in a superclass of a controller class or of a class injected using `@BeanParam`, in the same way as to those declared in the class itself#.
+
+The following example shows a form class that inherits fields annotated with `@MvcBinding` from its superclass:
+
+[source,java,numbered]
+----
+public class AddressForm {
+
+    @MvcBinding
+    @FormParam("zip")
+    @Size(min = 4, max = 5)
+    private String zip;
+
+    // ...
+}
+
+public class CustomerForm extends AddressForm {
+
+    @MvcBinding
+    @FormParam("age")
+    @Min(18)
+    private int age;
+
+    // ...
+}
+
+@Controller
+@Path("customer")
+public class CustomerController {
+
+    @Inject
+    private BindingResult bindingResult;
+
+    @POST
+    public String processForm(@BeanParam CustomerForm form) {
+        // bindingResult contains errors for both "age" and "zip"
+        // ...
+    }
+}
+----
+
 The following sections will describe the differences from traditional Jakarta RESTful Web Services data binding in detail.
 
 [[error_handling_bindingresult]]

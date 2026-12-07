@@ -36,6 +36,7 @@ A controller’s method return type determines how its result is processed:
 
 void:: [tck-testable tck-id-return-void]#A controller method that returns void is REQUIRED to be decorated by `@View`#.
 String:: [tck-testable tck-id-return-string2]#A string returned is interpreted as a view path#.
+Viewable:: [tck-testable tck-id-return-viewable]#A `Viewable` returned is interpreted as a view#.
 Response:: [tck-testable tck-id-return-response]#A Jakarta RESTful Web Services `Response` whose entity’s type is one of the above#.
 
 The following class defines equivalent controller methods:
@@ -55,6 +56,11 @@ public class HelloController {
     @GET @Path("string")
     public String helloString() {
         return "hello.jsp";
+    }
+
+    @GET @Path("viewable")
+    public Viewable helloViewable() {
+        return new Viewable("hello.jsp");
     }
 
     @GET @Path("response")
@@ -185,6 +191,38 @@ public class MyController {
 The bean `myBean` is injected in the controller and available not only during the first `POST`, but also during the subsequent `GET` request,
 enabling _communication_ between the two interactions; the creation and destruction of the bean is under control of CDI, 
 and thus completely transparent to the application just like any other built-in scope.
+
+[[exception_mappers]]
+Exception Mappers
+^^^^^^^^^^^^^^^^^
+
+Jakarta RESTful Web Services applications handle exceptions by registering an `ExceptionMapper` which converts an exception into a `Response`.
+Jakarta MVC applications typically want to render a view in this case, for example to show an error page.
+Unlike controller methods, exception mappers cannot return a view path as a `String`, because a `String` entity is written as text content.
+Instead, an exception mapper uses a `Viewable` as the entity of the response:
+
+[source,java,numbered]
+----
+@Provider
+public class NotAllowedMapper implements ExceptionMapper<NotAllowedException> {
+
+    @Inject
+    private Models models;
+
+    @Override
+    public Response toResponse(NotAllowedException exception) {
+        models.put("message", exception.getMessage());
+        return Response.status(Response.Status.METHOD_NOT_ALLOWED)
+            .entity(new Viewable("error.jsp"))
+            .build();
+    }
+}
+----
+
+[tck-testable tck-id-exception-mapper-viewable]#If an `ExceptionMapper` handles an exception thrown while processing a controller and returns a `Response` whose entity is a `Viewable`, implementations MUST process the view in the same way as a view returned by a controller#.
+[tck-testable tck-id-exception-mapper-status]#The status code and headers of the `Response` returned by the exception mapper MUST be preserved#.
+[tck-testable tck-id-exception-mapper-mediatype]#If the `Response` returned by the exception mapper does not declare a media type, implementations MUST assume `text/html`#.
+Implementations SHOULD also support a `Viewable` entity returned by an exception mapper for exceptions that are not thrown while processing a controller, for example if no resource method matches the request.
 
 [[models]]
 Models
