@@ -27,7 +27,8 @@ import java.util.Map;
 
 /**
  * <p>This class provides contextual information such as context and application
- * paths as well as access to the Jakarta RESTful Web Services application configuration object.
+ * paths and the URIs of controllers and static assets, as well as access to the Jakarta RESTful
+ * Web Services application configuration object.
  * In addition, it provides access to the security-related beans {@link
  * jakarta.mvc.security.Csrf} and {@link jakarta.mvc.security.Encoders}.</p>
  *
@@ -44,6 +45,22 @@ import java.util.Map;
  * @since 1.0
  */
 public interface MvcContext {
+
+    /**
+     * Name of property that can be set to override the root location for static assets in an archive.
+     * Assets are referenced with {@link #asset(String)}.
+     *
+     * @see jakarta.ws.rs.core.Application#getProperties()
+     * @since 3.1
+     */
+    String ASSET_FOLDER = "jakarta.mvc.MvcContext.assetFolder";
+
+    /**
+     * Default value for property {@link #ASSET_FOLDER}.
+     *
+     * @since 3.1
+     */
+    String DEFAULT_ASSET_FOLDER = "/WEB-INF/assets/";
 
     /**
      * Get the Jakarta RESTful Web Services application configuration object. 
@@ -151,5 +168,23 @@ public interface MvcContext {
      * @return a reference to a {@link UriBuilder}.
      */
     UriBuilder uriBuilder(String identifier);
+
+    /**
+     * <p>Returns the URI of a static asset, such as a style sheet, a script or an image. The path
+     * is relative to the asset folder, which is configured with {@link #ASSET_FOLDER} and defaults
+     * to {@link #DEFAULT_ASSET_FOLDER}. A leading slash in the path is ignored.</p>
+     *
+     * <p>The implementation serves the asset at the returned URI, which includes context- and
+     * application path. Characters that are not allowed in a URI path are percent-encoded. For example,
+     * a style sheet in {@code /WEB-INF/assets/css/style.css} can be referenced from a view as follows:</p>
+     *
+     * <pre><code>&lt;link rel="stylesheet" href="${mvc.asset('css/style.css')}"&gt;</code></pre>
+     *
+     * @param path the path of the asset, relative to the asset folder.
+     * @return the URI of the asset, including context- and application path.
+     * @throws NullPointerException if {@code path} is {@code null}.
+     * @since 3.1
+     */
+    URI asset(String path);
 
 }

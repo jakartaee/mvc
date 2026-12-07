@@ -38,6 +38,36 @@ As an example, a view can refer to a controller by using the base path available
 
 For more information on security see the Chapter on <<security,Security>>; for more information about the `MvcContext` in general, refer to the Javadoc for the type.
 
+[[static_assets]]
+Static Assets
+~~~~~~~~~~~~~
+
+Views often reference static assets such as style sheets, scripts and images.
+Jakarta MVC implementations serve such assets from the _asset folder_ of the application, so that views can reference them regardless of how the application is deployed.
+This includes applications that use _"/"_ as their path in the URL space, in which case the Jakarta RESTful Web Services implementation receives all requests, including those for static files.
+
+[tck-testable tck-id-asset-folder]#The asset folder is the location in the application archive given by the configuration property `MvcContext.ASSET_FOLDER`, which defaults to `/WEB-INF/assets/`#.
+As with views, a location under `WEB-INF` prevents the Servlet container from serving the assets directly, so that they are only served as described in this section.
+
+[tck-testable tck-id-asset-uri]#The method `asset(String)` of `MvcContext` returns the URI of the asset at the given path, relative to the asset folder. The URI includes the context and application paths, and a leading `/` in the given path is ignored#.
+For example, a view can reference the style sheet `/WEB-INF/assets/css/style.css` as follows:
+
+[source,html]
+----
+<link rel="stylesheet" href="${mvc.asset('css/style.css')}">
+----
+
+How the URI is structured below the application path is implementation-specific.
+Applications SHOULD always use `MvcContext.asset(String)` to obtain the URI of an asset.
+
+[tck-testable tck-id-asset-get]#Implementations MUST respond to a `GET` request for the URI returned by `MvcContext.asset(String)` with status `200 OK` and the content of the asset#.
+[tck-testable tck-id-asset-content-type]#The `Content-Type` of the response MUST be the media type that corresponds to the file name extension of the asset#.
+If the media type cannot be determined, `application/octet-stream` SHOULD be used.
+Implementations SHOULD support conditional requests, for example based on the last modification time of the asset, so that clients can cache assets.
+
+[tck-testable tck-id-asset-not-found]#If there is no asset at the requested path, or the path denotes a folder, implementations MUST respond with status `404 Not Found`#.
+[tck-testable tck-id-asset-confined]#Implementations MUST NOT serve any resource outside the asset folder, regardless of how the request path is encoded, for example with `..` segments#.
+
 [[providers_in_mvc]]
 Providers in MVC
 ~~~~~~~~~~~~~~~~
@@ -67,6 +97,7 @@ Implementations MUST support configuration via the native Jakarta RESTful Web Se
 There are concrete configurations, that all Jakarta MVC the implementations are `REQUIRED` the support such as: 
 
 - `ViewEngine.VIEW_FOLDER` 
+- `MvcContext.ASSET_FOLDER`
 - `Csrf.CSRF_PROTECTION`
 - `Csrf.CSRF_HEADER_NAME`
 
