@@ -79,7 +79,43 @@ public interface BindingResult {
      *
      * @param param parameter name
      * @return All binding and validation errors for the parameter, never <code>null</code>
+     * @throws NullPointerException if <code>param</code> is <code>null</code>
      */
     Set<ParamError> getErrors(String param);
+
+    /**
+     * Returns <code>true</code> if there is at least one binding or validation
+     * error. This method is equivalent to {@link #isFailed()} and is provided
+     * for convenience, for example in views.
+     *
+     * @return <code>true</code> if there is at least one binding or validation error
+     * @see #isFailed()
+     * @since 3.1
+     */
+    default boolean hasErrors() {
+        return isFailed();
+    }
+
+    /**
+     * Returns <code>true</code> if there is at least one binding or validation
+     * error for a specific parameter. This method is equivalent to:
+     *
+     * <pre>
+     * !getErrors(param).isEmpty()
+     * </pre>
+     *
+     * <p>If there are no errors for the given parameter, including the case
+     * that no parameter with the given name exists, <code>false</code> is
+     * returned.</p>
+     *
+     * @param param parameter name
+     * @return <code>true</code> if there is at least one binding or validation error for the parameter
+     * @throws NullPointerException if <code>param</code> is <code>null</code>
+     * @see #getErrors(String)
+     * @since 3.1
+     */
+    default boolean hasErrors(String param) {
+        return !getErrors(param).isEmpty();
+    }
 
 }
