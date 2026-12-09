@@ -12,6 +12,8 @@ Clarified that `@MvcBinding` applies to fields and properties declared in superc
 
 Added `MvcContext.asset(String)` and the asset folder, so that implementations serve static assets (see <<static_assets>>).
 
+Added the convenience methods `BindingResult.hasErrors()` and `BindingResult.hasErrors(String)` (see <<error_handling_bindingresult>>).
+
 3.0
 [[version_three_zero]]
 ~~~

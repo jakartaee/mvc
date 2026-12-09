@@ -180,6 +180,23 @@ Controllers and views don't need to check the values returned by `BindingResult`
 [tck-testable tck-id-binding-result-unknown-param]#Calling `getErrors(String)` with the name of a parameter that has no errors, or that doesn't exist, MUST return an empty set#.
 [tck-testable tck-id-param-error-non-null]#For every `ParamError` provided by `BindingResult`, `getMessage()` and `getParamName()` MUST NOT return `null`, and for every `ValidationError`, `getViolation()` MUST NOT return `null`#.
 
+`BindingResult` also provides the convenience methods `hasErrors()` and `hasErrors(String)`, which are especially useful in views.
+[tck-testable tck-id-binding-result-has-errors]#The method `hasErrors()` MUST return the same value as `isFailed()`#.
+[tck-testable tck-id-binding-result-has-errors-param]#The method `hasErrors(String)` MUST return `true` if and only if `getErrors(String)` returns a non-empty set for the same parameter name. It MUST return `false` for a parameter that has no errors or that doesn't exist#.
+[tck-testable tck-id-binding-result-null-param]#Calling `getErrors(String)` or `hasErrors(String)` with `null` MUST throw a `NullPointerException`#.
+
+The following example shows a view which uses `hasErrors(String)` to display the errors of a single parameter, assuming the controller passed the `BindingResult` to the view as `bindingResult` using the `Models` map:
+
+[source,html,numbered]
+----
+<input type="text" name="age" value="${age}">
+<c:if test="${bindingResult.hasErrors('age')}">
+  <c:forEach var="error" items="${bindingResult.getErrors('age')}">
+    <span class="error">${error.message}</span>
+  </c:forEach>
+</c:if>
+----
+
 Jakarta MVC implementations SHOULD log a warning if a request created data binding errors but the controller didn't invoke any method on `BindingResult`.
 
 [[converting_parameters]]
